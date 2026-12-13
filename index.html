@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>अंशिका भारत साथी | Anshika Bharat Sathi</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f4f7fb; color: #162032; }
+    .screen { display: none; min-height: 100vh; padding: 20px; max-width: 640px; margin: 0 auto; }
+    .screen.active { display: block; }
+    .welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 90vh; }
+    .logo-circle { width: 110px; height: 110px; border-radius: 50%; background: #0d47a1; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: bold; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(13,71,161,0.25); }
+    .btn { width: 100%; padding: 16px; margin: 10px 0; font-size: 18px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; }
+    .btn-primary { background: #0d47a1; color: #fff; }
+    .btn-secondary { background: #e3f2fd; color: #0d47a1; border: 2px solid #0d47a1; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .card-btn { background: #fff; border: 2px solid #d0d7de; border-radius: 14px; padding: 18px 12px; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; }
+    .scheme-card { background: #fff; border-radius: 14px; padding: 16px; margin: 14px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .act-btn { flex: 1 1 45%; padding: 11px; border-radius: 10px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; text-align: center; }
+    .call-btn { background: #1b5e20; color: #fff; }
+    .link-btn { background: #0d47a1; color: #fff; }
+    .copy-btn { background: #eceff1; color: #263238; }
+    .voice-btn { background: #ef6c00; color: #fff; }
+    .top-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+    .small-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #bbb; background: #fff; font-weight: 600; cursor: pointer; }
+    select { width: 100%; padding: 14px; font-size: 17px; border-radius: 12px; border: 2px solid #0d47a1; background: #fff; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Welcome Screen -->
+  <section id="s-welcome" class="screen active">
+    <div class="welcome">
+      <div class="logo-circle">अंशी</div>
+      <h1>अंशिका भारत साथी</h1>
+      <p>जय हिंद साथियों! आप सभी का स्वागत है अंशिका भारत साथी में।</p>
+      <button class="btn btn-primary" onclick="go('s-lang')">आगे बढ़ें / Continue</button>
+    </div>
+  </section>
+
+  <!-- 2. Language Screen -->
+  <section id="s-lang" class="screen">
+    <h2>भाषा चुनें / Select Language</h2>
+    <button class="btn btn-primary" onclick="setLang('hi')">हिंदी (Hindi)</button>
+    <button class="btn btn-secondary" onclick="setLang('en')">English (अंग्रेज़ी)</button>
+  </section>
+
+  <!-- 3. State Screen -->
+  <section id="s-state" class="screen">
+    <div class="top-bar">
+      <button class="small-btn" onclick="go('s-lang')">← भाषा</button>
+      <button class="small-btn" onclick="speakText(t('chooseState'))">🔊 सुनें</button>
+    </div>
+    <h2 id="lbl-state">राज्य चुनें</h2>
+    <select id="stateSelect" onchange="onStateChange()">
+      <option value="">-- राज्य चुनें / Select State --</option>
+      <option value="Himachal Pradesh">हिमाचल प्रदेश (Himachal Pradesh)</option>
+      <option value="Uttar Pradesh">उत्तर प्रदेश (Uttar Pradesh)</option>
+      <option value="Rajasthan">राजस्थान (Rajasthan)</option>
+      <option value="Punjab">पंजाब (Punjab)</option>
+      <option value="All India">सभी राज्य / All India</option>
+    </select>
+  </section>
+
+  <!-- 4. Main Category Screen -->
+  <section id="s-cat" class="screen">
+    <div class="top-bar">
+      <button class="small-btn" onclick="go('s-state')">← राज्य</button>
+      <button class="small-btn" onclick="startVoiceSearch()">🎤 बोलकर खोजें</button>
+    </div>
+    <h2 id="lbl-cat">श्रेणी चुनें</h2>
+    <div class="grid" id="catGrid"></div>
+  </section>
+
+  <!-- 5. Sub-Category Screen -->
+  <section id="s-subcat" class="screen">
+    <div class="top-bar">
+      <button class="small-btn" onclick="go('s-cat')">← श्रेणी</button>
+    </div>
+    <h2 id="lbl-subcat">उप-श्रेणी चुनें</h2>
+    <div class="grid" id="subcatGrid"></div>
+  </section>
+
+  <!-- 6. Schemes Screen -->
+  <section id="s-schemes" class="screen">
+    <div class="top-bar">
+      <button class="small-btn" onclick="go('s-subcat')">← वापस</button>
+    </div>
+    <h2 id="lbl-schemes">उपलब्ध जानकारी</h2>
+    <div id="schemesList"></div>
+  </section>
+
+  <script>
+    let lang = 'hi';
+    let selectedState = '';
+    let selectedCat = '';
+
+    const categories = [
+      { id: 'divyang', hi: 'दिव्यांगजन', en: 'Divyang (Disability)', subs: [
+        { id: 'eye', hi: 'आँख (दृष्टि)', en: 'Eye / Vision' },
+        { id: 'ear', hi: 'कान (श्रवण)', en: 'Ear / Hearing' },
+        { id: 'hand', hi: 'हाथ', en: 'Hand / Upper Limb' },
+        { id: 'leg', hi: 'पैर', en: 'Leg / Locomotor' }
+      ]},
+      { id: 'senior', hi: 'बुजुर्ग', en: 'Senior Citizens', subs: [
+        { id: 'pension', hi: 'वृद्धावस्था पेंशन', en: 'Old Age Pension' },
+        { id: 'health', hi: 'स्वास्थ्य सहायता', en: 'Health Support' }
+      ]},
+      { id: 'widow_divorce', hi: 'विधवा / तलाकशुदा', en: 'Widow / Divorced', subs: [
+        { id: 'support', hi: 'आर्थिक सहायता', en: 'Financial Aid' }
+      ]},
+      { id: 'orphan', hi: 'अनाथ बच्चे', en: 'Orphan Children', subs: [
+        { id: 'care', hi: 'बाल संरक्षण व शिक्षा', en: 'Child Care & Education' }
+      ]}
+    ];
+
+    const sampleSchemes = [
+      {
+        sub: 'eye',
+        hiTitle: 'दृष्टि दिव्यांग सहायक उपकरण योजना',
+        enTitle: 'Visual Aid Assistance Scheme',
+        hiDesc: 'दृष्टिबाधित नागरिकों के लिए सहायक उपकरण व मार्गदर्शन हेल्पलाइन।',
+        enDesc: 'Assistive devices and guidance helpline for visually impaired citizens.',
+        phone: '1800110001',
+        url: 'https://www.india.gov.in'
+      },
+      {
+        sub: 'ear',
+        hiTitle: 'श्रवण सहायता व परामर्श सेवा',
+        enTitle: 'Hearing Support & Helpline',
+        hiDesc: 'श्रवण बाधित व्यक्तियों के लिए सहायता व सरकारी पोर्टल जानकारी।',
+        enDesc: 'Support and official portal information for hearing impaired persons.',
+        phone: '1800110002',
+        url: 'https://www.india.gov.in'
+      },
+      {
+        sub: 'hand',
+        hiTitle: 'हाथ दिव्यांग कौशल व सहायता योजना',
+        enTitle: 'Upper Limb Support Scheme',
+        hiDesc: 'दिव्यांगजन के लिए सहायता उपकरण व योजना जानकारी।',
+        enDesc: 'Aid devices and scheme details for upper limb disability.',
+        phone: '1800110003',
+        url: 'https://www.india.gov.in'
+      },
+      {
+        sub: 'leg',
+        hiTitle: 'पैर दिव्यांग ट्राइसाइकिल व सहायता',
+        enTitle: 'Locomotor Aid & Tricycle Info',
+        hiDesc: 'चलने में असमर्थ दिव्यांगजन के लिए सहायक उपकरण व हेल्पलाइन।',
+        enDesc: 'Assistive mobility support and helpline for locomotor disability.',
+        phone: '1800110004',
+        url: 'https://www.india.gov.in'
+      }
+    ];
+
+    function t(key) {
+      const map = {
+        chooseState: lang === 'hi' ? 'कृपया अपना राज्य चुनें' : 'Please select your state'
+      };
+      return map[key] || '';
+    }
+
+    function go(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    setTimeout(() => {
+      if (document.getElementById('s-welcome').classList.contains('active')) {
+        go('s-lang');
+      }
+    }, 2500);
+
+    function setLang(l) {
+      lang = l;
+      document.getElementById('lbl-state').innerText = l === 'hi' ? 'राज्य चुनें' : 'Select State';
+      document.getElementById('lbl-cat').innerText = l === 'hi' ? 'मुख्य श्रेणी चुनें' : 'Select Main Category';
+      go('s-state');
+    }
+
+    function onStateChange() {
+      selectedState = document.getElementById('stateSelect').value;
+      if (!selectedState) return;
+      renderCategories();
+      go('s-cat');
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = '';
+      categories.forEach(c => {
+        const div = document.createElement('button');
+        div.className = 'card-btn';
+        div.innerText = lang === 'hi' ? c.hi : c.en;
+        div.onclick = () => {
+          selectedCat = c.id;
+          renderSubcats(c);
+          go('s-subcat');
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    function renderSubcats(cat) {
+      document.getElementById('lbl-subcat').innerText = lang === 'hi' ? `${cat.hi} — उप-श्रेणी` : `${cat.en} — Sub-Category`;
+      const grid = document.getElementById('subcatGrid');
+      grid.innerHTML = '';
+      cat.subs.forEach(sc => {
+        const div = document.createElement('button');
+        div.className = 'card-btn';
+        div.innerText = lang === 'hi' ? sc.hi : sc.en;
+        div.onclick = () => {
+          renderSchemes(sc.id, lang === 'hi' ? sc.hi : sc.en);
+          go('s-schemes');
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    function renderSchemes(subId, title) {
+      document.getElementById('lbl-schemes').innerText = `${selectedState} | ${title}`;
+      const list = document.getElementById('schemesList');
+      const matched = sampleSchemes.filter(item => item.sub === subId);
+      const items = matched.length ? matched : [sampleSchemes[0]];
+
+      list.innerHTML = items.map(item => {
+        const heading = lang === 'hi' ? item.hiTitle : item.enTitle;
+        const desc = lang === 'hi' ? item.hiDesc : item.enDesc;
+        const speechText = `${heading}. ${desc}`;
+        return `
+          <div class="scheme-card">
+            <h3>${heading}</h3>
+            <p>${desc}</p>
+            <div class="actions">
+              <a class="act-btn call-btn" href="tel:${item.phone}">📞 कॉल / Call</a>
+              <a class="act-btn link-btn" href="${item.url}" target="_blank" rel="noopener">🔗 लिंक / Link</a>
+              <button class="act-btn copy-btn" onclick="copyLink('${item.url}')">📋 कॉपी / Copy</button>
+              <button class="act-btn voice-btn" onclick="speakText(\`${speechText.replace(/`/g, '')}\`)">🔊 सुनें / Voice</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyLink(url) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => {
+          alert(lang === 'hi' ? 'लिंक कॉपी हो गया है!' : 'Link copied!');
+        });
+      } else {
+        prompt(lang === 'hi' ? 'यह लिंक कॉपी करें:' : 'Copy this link:', url);
+      }
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+        window.speechSynthesis.speak(utter);
+      } else {
+        alert(lang === 'hi' ? 'इस फ़ोन में वॉइस सुविधा उपलब्ध नहीं है।' : 'Voice synthesis not supported on this device.');
+      }
+    }
+
+    function startVoiceSearch() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert(lang === 'hi' ? 'इस ब्राउज़र में माइक इनपुट उपलब्ध नहीं है।' : 'Voice input is not supported in this browser.');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        speakText(lang === 'hi' ? `आपने कहा: ${spoken}` : `You said: ${spoken}`);
+      };
+      rec.start();
+    }
+  </script>
+</body>
+</html>
