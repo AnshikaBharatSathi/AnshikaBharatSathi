@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a1f44" />
+  <title>अंशिका भारत साथी | Anshika Bharat Sathi</title>
+  <link id="pwa-manifest-link" rel="manifest" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0a1f44; color: #ffffff; }
+    .screen { display: none; min-height: 100vh; padding: 20px 20px 88px; max-width: 640px; margin: 0 auto; }
+    .screen.active { display: block; }
+
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 108px);
+      text-align: center;
+      gap: 14px;
+    }
+
+    .logo-circle {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #ff9933;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 3px solid #ff9933;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .icon-orange { color: #ff9933; }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      margin: 6px 0;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .btn-primary { background: #138808; color: #ffffff; }
+    .btn-secondary { background: #112d5e; color: #ffffff; border: 2px solid #ff9933; }
+
+    /* Drum Picker */
+    .drum-box {
+      width: 100%;
+      position: relative;
+      height: 180px;
+      margin: 8px 0 12px;
+      border-radius: 16px;
+      background: #071833;
+      border: 2px solid #ff9933;
+      overflow: hidden;
+      box-shadow: inset 0 18px 20px -10px rgba(0, 0, 0, 0.65),
+                  inset 0 -18px 20px -10px rgba(0, 0, 0, 0.65);
+    }
+    .drum-highlight {
+      position: absolute;
+      top: 60px;
+      left: 8px;
+      right: 8px;
+      height: 60px;
+      background: rgba(255, 153, 51, 0.16);
+      border-top: 2px solid #ff9933;
+      border-bottom: 2px solid #ff9933;
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .drum-list {
+      height: 180px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      padding: 60px 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .drum-list::-webkit-scrollbar { display: none; }
+    .drum-item {
+      height: 60px;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #ffffff;
+      opacity: 0.35;
+      transform: scale(0.9);
+      transition: opacity 0.15s ease, transform 0.15s ease, font-weight 0.15s ease;
+      cursor: pointer;
+    }
+    .drum-item.active-item {
+      opacity: 1;
+      transform: scale(1.03);
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .card-btn {
+      background: #112d5e;
+      color: #ffffff;
+      border: 2px solid #ff9933;
+      border-radius: 14px;
+      padding: 16px 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .card-icon {
+      font-size: 28px;
+      color: #ff9933;
+      line-height: 1.1;
+    }
+
+    .scheme-card {
+      background: #112d5e;
+      color: #ffffff;
+      border: 2px solid #ff9933;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+    .detail-row {
+      margin: 8px 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #f2f6ff;
+    }
+    .detail-label {
+      color: #ff9933;
+      font-weight: 700;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #138808;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #112d5e;
+      border: 2px solid #ff9933;
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 460px;
+      width: 100%;
+      color: #ffffff;
+    }
+    .modal-box ol { padding-left: 18px; line-height: 1.55; margin: 10px 0 16px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .act-btn { flex: 1 1 45%; padding: 11px; border-radius: 10px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .call-btn { background: #138808; color: #ffffff; }
+    .link-btn { background: #ff9933; color: #0a1f44; }
+    .copy-btn { background: #1e88e5; color: #ffffff; }
+    .voice-btn { background: #ff9933; color: #0a1f44; }
+    .top-bar { display: flex; gap: 8px; margin-bottom: 12px; width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+    .small-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #ff9933; background: #112d5e; color: #ff9933; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .badge { display: inline-block; background: #112d5e; border: 1px solid #ff9933; color: #ff9933; padding: 6px 12px; border-radius: 20px; font-size: 13px; margin-right: 6px; margin-bottom: 8px; }
+    h1, h2, h3, p { color: #ffffff; margin-top: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Welcome Screen -->
+  <section id="s-welcome" class="screen active">
+    <div class="center-stage">
+      <div class="logo-circle">
+        <img src="https://lh3.googleusercontent.com/d/1L0kbszOlzDAOf8r4ivyPa4zja5HBep7W" alt="Anshika Bharat Sathi Logo" />
+      </div>
+      <h1 id="lbl-app-name">अंशिका भारत साथी</h1>
+      <p id="lbl-welcome-msg">जय हिंद साथियों! आप सभी का स्वागत है अंशिका भारत साथी में।</p>
+      <button class="btn btn-primary" id="btn-continue" onclick="go('s-lang')">आगे बढ़ें</button>
+      <button class="btn btn-secondary" id="btn-install-home" onclick="openInstallGuide()">होम स्क्रीन पर ऐप आइकन जोड़ें</button>
+    </div>
+  </section>
+
+  <!-- 2. Language Screen -->
+  <section id="s-lang" class="screen">
+    <div class="top-bar">
+      <button class="small-btn" onclick="go('s-welcome')"><span class="icon-orange">←</span> <span id="lbl-back-welcome">वापस</span></button>
+      <button class="small-btn" onclick="openInstallGuide()"><span class="icon-orange">📲</span> <span id="lbl-install-top1">ऐप आइकन</span></button>
+    </div>
+    <div class="center-stage">
+      <h2 id="lbl-lang-title">भाषा चुनें</h2>
+      <p id="lbl-lang-sub">कृपया अपनी पसंदीदा भाषा चुनें</p>
+      <button class="btn btn-primary" onclick="setLang('hi')">हिंदी</button>
+      <button class="btn btn-secondary" onclick="setLang('en')">English</button>
+    </div>
+  </section>
+
+  <!-- 3. State Screen -->
+  <section id="s-state" class="screen">
+    <div class="top-bar">
+      <button class="small-btn" onclick="go('s-lang')"><span class="icon-orange">←</span> <span id="lbl-back-lang">वापस</span></button>
+      <button class="small-btn" onclick="speakCurrentScreen()"><span class="icon-orange">🔊</span> <span id="lbl-listen">सुनें</span></button>
+      <button class="small-btn" onclick="stopSpeaking()"><span class="icon-orange">⏹</span> <span id="lbl-stop">रोकें</span></button>
+      <button class="small-btn" onclick="startVoiceCommand()"><span class="icon-orange">🎙️</span> <span id="lbl-voice-cmd1">बोलकर बताएं</span></button>
+    </div>
+    <div class="center-stage" style="min-height: calc(100vh - 120px); justify-content: center;">
+      <h2 id="lbl-state">राज्य चुनें</h2>
+      <p id="lbl-drum-hint">ऊपर-नीचे स्क्रॉल करके अपना राज्य चुनें</p>
+      <div class="drum-box">
+        <div class="drum-highlight"></div>
+        <div class="drum-list" id="stateDrumList"></div>
+      </div>
+      <button class="btn btn-primary" id="btn-confirm-state" onclick="confirmState()">पुष्टि करें</button>
+    </div>
+  </section>
+
+  <!-- 4. Main Category Screen (10 Categories) -->
+  <section id="s-cat" class="screen">
+    <div class="top-bar">
+      <button class="small-btn" onclick="go('s-state')"><span class="icon-orange">←</span> <span id="lbl-back-state">राज्य</span></button>
+      <button class="small-btn" onclick="startVoiceCommand()"><span class="icon-orange">🎙️</span> <span id="lbl-voice-cmd2">बोलकर बताएं</span></button>
+      <button class="small-btn" onclick="speakCurrentScreen()"><span class="icon-orange">🔊</span> <span id="lbl-listen2">सुनें</span></button>
+      <button class="small-btn" onclick="stopSpeaking()"><span class="icon-orange">⏹</span> <span id="lbl-stop2">रोकें</span></button>
+    </div>
+    <div class="badge" id="selectedStateBadge"></div>
+    <h2 id="lbl-cat">श्रेणी चुनें</h2>
+    <div class="grid" id="catGrid"></div>
+  </section>
+
+  <!-- 5. Sub-Category Screen (41 Sub-Categories) -->
+  <section id="s-subcat" class="screen">
+    <div class="top-bar">
+      <button class="small-btn" onclick="go('s-cat')"><span class="icon-orange">←</span> <span id="lbl-back-cat">श्रेणी</span></button>
+      <button class="small-btn" onclick="startVoiceCommand()"><span class="icon-orange">🎙️</span> <span id="lbl-voice-cmd3">बोलकर बताएं</span></button>
+      <button class="small-btn" onclick="speakCurrentScreen()"><span class="icon-orange">🔊</span> <span id="lbl-listen3">सुनें</span></button>
+      <button class="small-btn" onclick="stopSpeaking()"><span class="icon-orange">⏹</span> <span id="lbl-stop3">रोकें</span></button>
+    </div>
+    <div class="badge" id="selectedStateBadge2"></div>
+    <div class="badge" id="selectedCatBadge"></div>
+    <h2 id="lbl-subcat">उप-श्रेणी चुनें</h2>
+    <div class="grid" id="subcatGrid"></div>
+  </section>
+
+  <!-- 6. Schemes & Guidance Screen -->
+  <section id="s-schemes" class="screen">
+    <div class="top-bar">
+      <button class="small-btn" onclick="go('s-subcat')"><span class="icon-orange">←</span> <span id="lbl-back-subcat">वापस</span></button>
+      <button class="small-btn" onclick="startVoiceCommand()"><span class="icon-orange">🎙️</span> <span id="lbl-voice-cmd4">बोलकर बताएं</span></button>
+      <button class="small-btn" onclick="stopSpeaking()"><span class="icon-orange">⏹</span> <span id="lbl-stop4">रोकें</span></button>
+    </div>
+    <div class="badge" id="selectedSubCatBadge"></div>
+    <h2 id="lbl-schemes">योजनाएं, फॉर्म, जगह, हेल्पलाइन व लिंक</h2>
+    <div id="schemesList"></div>
+  </section>
+
+  <!-- Install / Home Screen Guide Modal -->
+  <div class="modal-backdrop" id="installModal" onclick="closeInstallGuide(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="modal-install-title">फ़ोन की होम स्क्रीन पर ऐप आइकन जोड़ें</h3>
+      <p id="modal-install-sub">बिना Play Store के एक क्लिक में ऐप खोलने के लिए:</p>
+      <ol id="modal-install-steps">
+        <li>फ़ोन के ब्राउज़र (Chrome) में ऊपर दाईं ओर <b>तीन बिंदु (⋮)</b> पर टैप करें।</li>
+        <li><b>“Add to Home screen”</b> या <b>“Install app”</b> चुनें।</li>
+        <li><b>“Add / Install”</b> दबाएं—होम स्क्रीन पर <b>अंशिका भारत साथी</b> का आइकन आ जाएगा।</li>
+      </ol>
+      <button class="btn btn-primary" id="btn-close-modal" onclick="closeInstallGuide()">ठीक है</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const ITEM_HEIGHT = 60;
+    let currentLang = 'hi';
+    let currentStateObj = null;
+    let currentCat = null;
+    let currentSubCatObj = null;
+    let drumIndex = 0;
+    let deferredInstallPrompt = null;
+
+    const i18n = {
+      hi: {
+        appName: 'अंशिका भारत साथी',
+        welcomeMsg: 'जय हिंद साथियों! आप सभी का स्वागत है अंशिका भारत साथी में।',
+        continueBtn: 'आगे बढ़ें',
+        installBtn: 'होम स्क्रीन पर ऐप आइकन जोड़ें',
+        installTop: 'ऐप आइकन',
+        back: 'वापस',
+        stateBtn: 'राज्य',
+        catBtn: 'श्रेणी',
+        listen: 'सुनें',
+        stop: 'रोकें',
+        voiceCmd: 'बोलकर बताएं',
+        langTitle: 'भाषा चुनें',
+        langSub: 'कृपया अपनी पसंदीदा भाषा चुनें',
+        chooseState: 'राज्य चुनें',
+        drumHint: 'ऊपर-नीचे स्क्रॉल करके अपना राज्य चुनें',
+        confirmState: 'पुष्टि करें',
+        chooseCat: 'श्रेणी चुनें',
+        chooseSubCat: 'उप-श्रेणी चुनें',
+        schemesTitle: 'योजनाएं, फॉर्म, जगह, हेल्पलाइन व लिंक',
+        statePrefix: 'राज्य',
+        catPrefix: 'श्रेणी',
+        lblScheme: 'योजना / नियम',
+        lblBenefit: 'लाभ / विवरण',
+        lblDocs: 'ज़रूरी कागज़ात',
+        lblProcess: 'आवेदन प्रक्रिया',
+        lblOffice: 'कार्यालय / स्थान',
+        lblPhone: 'हेल्पलाइन',
+        lblTime: 'समय',
+        actSpeak: 'बोलकर सुनें',
+        actCall: 'कॉल करें',
+        actLink: 'पोर्टल / लिंक खोलें',
+        actCopy: 'विवरण कॉपी करें',
+        copied: 'जानकारी कॉपी हो गई',
+        voiceNotSupported: 'इस ब्राउज़र में बोलकर कमांड देने की सुविधा उपलब्ध नहीं है।',
+        voiceListening: 'बोलिए—क्या खोलना है या किस विषय की जानकारी चाहिए?',
+        voiceHeard: 'सुना गया',
+        voiceNoMatch: 'स्पष्ट समझ नहीं आया, कृपया श्रेणी या विषय का नाम बोलें।',
+        installTitle: 'फ़ोन की होम स्क्रीन पर ऐप आइकन जोड़ें',
+        installSub: 'बिना Play Store के एक क्लिक में ऐप खोलने के लिए:',
+        installSteps: [
+          'फ़ोन के ब्राउज़र (Chrome) में ऊपर दाईं ओर तीन बिंदु (⋮) पर टैप करें।',
+          '“Add to Home screen” या “Install app” चुनें।',
+          '“Add / Install” दबाएं—होम स्क्रीन पर अंशिका भारत साथी का आइकन आ जाएगा।'
+        ],
+        closeBtn: 'ठीक है'
+      },
+      en: {
+        appName: 'Anshika Bharat Sathi',
+        welcomeMsg: 'Jai Hind friends! Welcome to Anshika Bharat Sathi.',
+        continueBtn: 'Continue',
+        installBtn: 'Add App Icon to Home Screen',
+        installTop: 'App Icon',
+        back: 'Back',
+        stateBtn: 'State',
+        catBtn: 'Category',
+        listen: 'Listen',
+        stop: 'Stop',
+        voiceCmd: 'Voice Command',
+        langTitle: 'Select Language',
+        langSub: 'Please choose your preferred language',
+        chooseState: 'Select State',
+        drumHint: 'Scroll up or down to select your state',
+        confirmState: 'Confirm State',
+        chooseCat: 'Select Category',
+        chooseSubCat: 'Select Sub-Category',
+        schemesTitle: 'Schemes, Forms, Locations, Helplines & Links',
+        statePrefix: 'State',
+        catPrefix: 'Category',
+        lblScheme: 'Scheme / Rule',
+        lblBenefit: 'Benefit / Details',
+        lblDocs: 'Required Documents',
+        lblProcess: 'Application Process',
+        lblOffice: 'Office / Location',
+        lblPhone: 'Helpline',
+        lblTime: 'Timings',
+        actSpeak: 'Speak Details',
+        actCall: 'Call Helpline',
+        actLink: 'Open Official Link',
+        actCopy: 'Copy Details',
+        copied: 'Details copied',
+        voiceNotSupported: 'Voice command is not supported in this browser.',
+        voiceListening: 'Speak now—what would you like to open?',
+        voiceHeard: 'Heard',
+        voiceNoMatch: 'Could not match clearly; please speak a category or topic name.',
+        installTitle: 'Add App Icon to Home Screen',
+        installSub: 'Open with one tap without Play Store:',
+        installSteps: [
+          'Tap the three dots (⋮) at the top right in your browser (Chrome).',
+          'Select “Add to Home screen” or “Install app”.',
+          'Tap “Add / Install”—the Anshika Bharat Sathi icon will appear on your home screen.'
+        ],
+        closeBtn: 'OK'
+      }
+    };
+
+    function t(key) {
+      return (i18n[currentLang] && i18n[currentLang][key]) || i18n.hi[key] || key;
+    }
+
+    const statesData = [
+      {"id": "all_india", "hi": "सभी राज्य", "en": "All India"},
+      {"id": "an", "hi": "अंडमान और निकोबार द्वीपसमूह", "en": "Andaman and Nicobar Islands"},
+      {"id": "ap", "hi": "आंध्र प्रदेश", "en": "Andhra Pradesh"},
+      {"id": "ar", "hi": "अरुणाचल प्रदेश", "en": "Arunachal Pradesh"},
+      {"id": "as", "hi": "असम", "en": "Assam"},
+      {"id": "br", "hi": "बिहार", "en": "Bihar"},
+      {"id": "ch", "hi": "चंडीगढ़", "en": "Chandigarh"},
+      {"id": "cg", "hi": "छत्तीसगढ़", "en": "Chhattisgarh"},
+      {"id": "dn", "hi": "दादरा और नगर हवेली और दमन और दीव", "en": "Dadra and Nagar Haveli and Daman and Diu"},
+      {"id": "dl", "hi": "दिल्ली", "en": "Delhi"},
+      {"id": "ga", "hi": "गोवा", "en": "Goa"},
+      {"id": "gj", "hi": "गुजरात", "en": "Gujarat"},
+      {"id": "hr", "hi": "हरियाणा", "en": "Haryana"},
+      {"id": "hp", "hi": "हिमाचल प्रदेश", "en": "Himachal Pradesh"},
+      {"id": "jk", "hi": "जम्मू और कश्मीर", "en": "Jammu and Kashmir"},
+      {"id": "jh", "hi": "झारखंड", "en": "Jharkhand"},
+      {"id": "ka", "hi": "कर्नाटक", "en": "Karnataka"},
+      {"id": "kl", "hi": "केरल", "en": "Kerala"},
+      {"id": "la", "hi": "लद्दाख", "en": "Ladakh"},
+      {"id": "ld", "hi": "लक्षद्वीप", "en": "Lakshadweep"},
+      {"id": "mp", "hi": "मध्य प्रदेश", "en": "Madhya Pradesh"},
+      {"id": "mh", "hi": "महाराष्ट्र", "en": "Maharashtra"},
+      {"id": "mn", "hi": "मणिपुर", "en": "Manipur"},
+      {"id": "ml", "hi": "मेघालय", "en": "Meghalaya"},
+      {"id": "mz", "hi": "मिज़ोरम", "en": "Mizoram"},
+      {"id": "nl", "hi": "नागालैंड", "en": "Nagaland"},
+      {"id": "od", "hi": "ओडिशा", "en": "Odisha"},
+      {"id": "py", "hi": "पुडुचेरी", "en": "Puducherry"},
+      {"id": "pb", "hi": "पंजाब", "en": "Punjab"},
+      {"id": "rj", "hi": "राजस्थान", "en": "Rajasthan"},
+      {"id": "sk", "hi": "सिक्किम", "en": "Sikkim"},
+      {"id": "tn", "hi": "तमिलनाडु", "en": "Tamil Nadu"},
+      {"id": "ts", "hi": "तेलंगाना", "en": "Telangana"},
+      {"id": "tr", "hi": "त्रिपुरा", "en": "Tripura"},
+      {"id": "up", "hi": "उत्तर प्रदेश", "en": "Uttar Pradesh"},
+      {"id": "uk", "hi": "उत्तराखंड", "en": "Uttarakhand"},
+      {"id": "wb", "hi": "पश्चिम बंगाल", "en": "West Bengal"}
+    ];
+
+    const categories = [
+      {"id": "m1", "icon": "♿", "hi": "दिव्यांगजन सहायता", "en": "Divyangjan Support"},
+      {"id": "m2", "icon": "👴", "hi": "बुजुर्ग व वरिष्ठ नागरिक", "en": "Senior Citizens"},
+      {"id": "m3", "icon": "👩🏽‍🤝‍👩🏻", "hi": "विधवा व एकल महिला/अभिभावक", "en": "Widow & Single Parents"},
+      {"id": "m4", "icon": "🛡️", "hi": "महिला सुरक्षा व शोषण निवारण", "en": "Women Safety & Protection"},
+      {"id": "m5", "icon": "🧒", "hi": "बच्चे व बालिका कल्याण", "en": "Children & Girl Child"},
+      {"id": "m6", "icon": "🌾", "hi": "बीपीएल, ग़रीब परिवार व किसान", "en": "BPL, Poor & Farmers"},
+      {"id": "m7", "icon": "💼", "hi": "मज़दूर, रोज़गार व युवा", "en": "Workers, Jobs & Youth"},
+      {"id": "m8", "icon": "🏥", "hi": "स्वास्थ्य, बीमारी व अस्पताल", "en": "Health, Illness & Hospitals"},
+      {"id": "m9", "icon": "🚌", "hi": "सरकारी बस व आपदा प्रबंधन", "en": "Govt Bus & Disaster Relief"},
+      {"id": "m10", "icon": "⚖️", "hi": "विशेष वर्ग व पुनर्वास सहायता", "en": "Special & Rehabilitation Aid"}
+    ];
+
+    const subCategoriesList = [
+      {"id": "s01", "main": "m1", "icon": "♿", "hi": "दिव्यांगता के प्रकार (21 प्रकार)", "en": "Types of Disability (21 Types)"},
+      {"id": "s02", "main": "m1", "icon": "📋", "hi": "दिव्यांग अधिकार व योजनाएं", "en": "Divyang Rights & Schemes"},
+      {"id": "s03", "main": "m1", "icon": "🪪", "hi": "प्रमाण पत्र / प्रतिशत समस्या", "en": "Certificate & Percentage Issues"},
+      {"id": "s04", "main": "m1", "icon": "🏥", "hi": "दिव्यांग अस्पताल व उपकरण", "en": "Divyang Hospitals & Aids"},
+      {"id": "s05", "main": "m1", "icon": "🏫", "hi": "दिव्यांग शिक्षा व विशेष स्कूल", "en": "Divyang Education & Schools"},
+      {"id": "s06", "main": "m1", "icon": "🎯", "hi": "दिव्यांग पेंशन व विशेष लाभ", "en": "Divyang Pension & Benefits"},
+      {"id": "s07", "main": "m2", "icon": "👴", "hi": "वृद्धावस्था पेंशन व राशन", "en": "Old Age Pension & Ration"},
+      {"id": "s08", "main": "m2", "icon": "🏦", "hi": "बैंक व वरिष्ठ नागरिक सुविधा", "en": "Bank & Senior Benefits"},
+      {"id": "s09", "main": "m2", "icon": "🛡️", "hi": "वरिष्ठ सुरक्षा व सहायता", "en": "Senior Safety & Support"},
+      {"id": "s10", "main": "m3", "icon": "💰", "hi": "विधवा पेंशन व अधिकार", "en": "Widow Pension & Rights"},
+      {"id": "s11", "main": "m3", "icon": "⚖️", "hi": "तलाकशुदा भरण-पोषण व कानून", "en": "Divorce Maintenance & Law"},
+      {"id": "s12", "main": "m3", "icon": "🤝", "hi": "अलग रह रहे पति-पत्नी सहायता", "en": "Separated Couples Support"},
+      {"id": "s13", "main": "m3", "icon": "👨‍👧", "hi": "अकेले माता-पिता सहायता", "en": "Single Parents Support"},
+      {"id": "s14", "main": "m4", "icon": "🚨", "hi": "घरेलू हिंसा पीड़ित महिला", "en": "Domestic Violence Survivors"},
+      {"id": "s15", "main": "m4", "icon": "💻", "hi": "साइबर शोषण पीड़ित महिला", "en": "Cyber Abuse Women Help"},
+      {"id": "s16", "main": "m4", "icon": "🏢", "hi": "कार्यस्थल शोषण सहायता", "en": "Workplace Harassment Help"},
+      {"id": "s17", "main": "m4", "icon": "🏡", "hi": "घर से निकाली गई महिला (आश्रय)", "en": "Evicted Women Shelter Aid"},
+      {"id": "s18", "main": "m4", "icon": "🤰", "hi": "गर्भवती महिला व मातृत्व सहायता", "en": "Pregnant Women & Maternity"},
+      {"id": "s19", "main": "m5", "icon": "🧒", "hi": "अनाथ बच्चे (मिशन वात्सल्य/बाल गृह)", "en": "Orphan Children Care"},
+      {"id": "s20", "main": "m5", "icon": "👧", "hi": "अनाथ ग़रीब बेटी सहायता", "en": "Orphan Poor Girl Support"},
+      {"id": "s21", "main": "m5", "icon": "📚", "hi": "स्कूल छोड़ने वाली बेटी शिक्षा", "en": "School Dropout Girl Education"},
+      {"id": "s22", "main": "m5", "icon": "🛠️", "hi": "बाल मज़दूर बचाव व पुनर्वास", "en": "Child Labour Rescue & Aid"},
+      {"id": "s23", "main": "m6", "icon": "🌾", "hi": "बीपीएल परिवार व राशन/इलाज", "en": "BPL Families Ration & Care"},
+      {"id": "s24", "main": "m6", "icon": "📝", "hi": "बीपीएल सूची में जुड़ने व प्रमाण पत्र", "en": "How to Join BPL & Certificates"},
+      {"id": "s25", "main": "m6", "icon": "🚜", "hi": "किसान परिवार योजना व बीमा", "en": "Farmer Schemes & Insurance"},
+      {"id": "s26", "main": "m6", "icon": "🏠", "hi": "ग़रीब परिवार आवास व सहायता", "en": "Poor Family Housing & Aid"},
+      {"id": "s27", "main": "m7", "icon": "👷", "hi": "ग़रीब मज़दूर व ई-श्रम/मज़दूरी", "en": "Poor Workers & E-Shram"},
+      {"id": "s28", "main": "m7", "icon": "💼", "hi": "बेरोज़गार युवा व कौशल प्रशिक्षण", "en": "Unemployed Youth & Skill"},
+      {"id": "s29", "main": "m7", "icon": "🔍", "hi": "रोज़गार व नौकरी पोर्टल", "en": "Jobs & Employment Portals"},
+      {"id": "s30", "main": "m7", "icon": "🎓", "hi": "युवा मार्गदर्शन व स्वरोज़गार", "en": "Youth Guidance & Self-Job"},
+      {"id": "s31", "main": "m8", "icon": "🏥", "hi": "बीमार लोग व मुफ्त इलाज/दवा", "en": "Sick Citizens Free Care"},
+      {"id": "s32", "main": "m8", "icon": "🩺", "hi": "बीमारी मदद व राज्य/जिला सहायता", "en": "Illness Aid & State Support"},
+      {"id": "s33", "main": "m8", "icon": "🚑", "hi": "आपात चिकित्सा व 104/108 सेवा", "en": "Emergency Care 104/108"},
+      {"id": "s34", "main": "m8", "icon": "💊", "hi": "स्वास्थ्य कार्ड व अस्पताल मार्गदर्शन", "en": "Health Card & Hospital Guide"},
+      {"id": "s35", "main": "m9", "icon": "🚌", "hi": "सरकारी बस किराया छूट व पास", "en": "Govt Bus Fare & Pass"},
+      {"id": "s36", "main": "m9", "icon": "🌊", "hi": "आपदा प्रबंधन व राहत सहायता", "en": "Disaster Relief & Aid"},
+      {"id": "s37", "main": "m9", "icon": "📍", "hi": "राज्यवार हेल्पलाइन व समय-सारिणी", "en": "State Helpline & Timings"},
+      {"id": "s38", "main": "m10", "icon": "🏳️‍⚧️", "hi": "ट्रांसजेंडर पहचान व सहायता योजना", "en": "Transgender ID & Welfare Aid"},
+      {"id": "s39", "main": "m10", "icon": "🔓", "hi": "जेल से रिहा व्यक्ति पुनर्वास", "en": "Released Prisoner Rehab"},
+      {"id": "s40", "main": "m10", "icon": "💍", "hi": "प्रेम विवाह / अंतरजातीय सहायता", "en": "Love / Inter-Caste Marriage Aid"},
+      {"id": "s41", "main": "m10", "icon": "⚖️", "hi": "निःशुल्क कानूनी सहायता व हेल्पलाइन", "en": "Free Legal Aid & Helplines"}
+    ];
+
+    const commonDocsHi = "आधार कार्ड, पहचान/निवास प्रमाण पत्र, पासपोर्ट फ़ोटो, बैंक खाता विवरण (आवश्यकतानुसार)";
+    const commonDocsEn = "Aadhaar Card, Identity/Residence Proof, Passport Photo, Bank Account Details (as applicable)";
+    const commonOfficeHi = "संबंधित ज़िला/ब्लॉक कार्यालय या कॉमन सर्विस सेंटर (सीएससी)";
+    const commonOfficeEn = "Concerned District/Block Office or Common Service Centre (CSC)";
+
+    const dataBySubCat = {
+      "s01": [
+        {
+          "st": "all_india",
+          "t_hi": "अंधापन", "t_en": "Blindness",
+          "y_hi": "दिव्यांगजन अधिकार अधिनियम व विशिष्ट दिव्यांग पहचान पत्र", "y_en": "RPwD Act & UDID Disability Card",
+          "b_hi": "पूरी तरह से देख न पाना", "b_en": "Complete inability to see",
+          "d_hi": "आधार कार्ड, फ़ोटो, निवास/पहचान प्रमाण पत्र, मेडिकल जांच रिपोर्ट", "d_en": "Aadhaar Card, Photo, Residence/ID Proof, Medical Assessment Report",
+          "p_hi": "नज़दीकी सरकारी अस्पताल / मेडिकल बोर्ड में दिव्यांगता जांच कराएं और विशिष्ट दिव्यांग पहचान पोर्टल पर पंजीकरण करें।", "p_en": "Get assessed at a nearby government hospital / medical board and register on the UDID portal.",
+          "o_hi": "ज़िला अस्पताल / मेडिकल बोर्ड / सीएससी केंद्र", "o_en": "District Hospital / Medical Board / CSC Centre",
+          "ph": "18005720125",
+          "tm_hi": "सोमवार से शुक्रवार (कार्यालय समय)", "tm_en": "Monday to Friday (Office Hours)",
+          "lk": "https://www.swavlambancard.gov.in"
+        },
+        {
+          "st": "all_india",
+          "t_hi": "कम दृष्टि", "t_en": "Low Vision",
+          "y_hi": "दिव्यांगजन अधिकार अधिनियम व विशिष्ट दिव्यांग पहचान पत्र", "y_en": "RPwD Act & UDID Disability Card",
+          "b_hi": "चश्मे या उपचार के बाद भी कम दिखाई देना", "b_en": "Reduced vision even after glasses or treatment",
+          "d_hi": "आधार कार्ड, फ़ोटो, निवास/पहचान प्रमाण पत्र, मेडिकल जांच रिपोर्ट", "d_en": "Aadhaar Card, Photo, Residence/ID Proof, Medical Assessment Report",
+          "p_hi": "नज़दीकी सरकारी अस्पताल / मेडिकल बोर्ड में दिव्यांगता जांच कराएं और विशिष्ट दिव्यांग पहचान पोर्टल पर पंजीकरण करें।", "p_en": "Get assessed at a nearby government hospital / medical board and register on the UDID portal.",
+          "o_hi": "ज़िला अस्पताल / मेडिकल बोर्ड / सीएससी केंद्र", "o_en": "District Hospital / Medical Board / CSC Centre",
+          "ph": "18005720125",
+          "tm_hi": "सोमवार से शुक्रवार (कार्यालय समय)", "tm_en": "Monday to Friday (Office Hours)",
+          "lk": "https://www.swavlambancard.gov.in"
+        },
+        {
+          "st": "all_india",
+          "t_hi": "बौनापन", "t_en": "Dwarfism",
+          "y_hi": "दिव्यांगजन अधिकार अधिनियम व विशिष्ट दिव्यांग पहचान पत्र", "y_en": "RPwD Act & UDID Disability Card",
+          "b_hi": "वयस्क होने पर कद का सामान्य से बहुत कम होना", "b_en": "Adult height significantly shorter than average",
+          "d_hi": "आधार कार्ड, फ़ोटो, निवास/पहचान प्रमाण पत्र, मेडिकल जांच रिपोर्ट", "d_en": "Aadhaar Card, Photo, Residence/ID Proof, Medical Assessment Report",
+          "p_hi": "नज़दीकी सरकारी अस्पताल / मेडिकल बोर्ड में जांच कराएं और पंजीकरण करें।", "p_en": "Get assessed at a nearby government hospital / medical board and register.",
+          "o_hi": "ज़िला अस्पताल / मेडिकल बोर्ड / सीएससी केंद्र", "o_en": "District Hospital / Medical Board / CSC Centre",
+          "ph": "18005720125",
+          "tm_hi": "सोमवार से शुक्रवार (कार्यालय समय)", "tm_en": "Monday to Friday (Office Hours)",
+          "lk": "https://www.swavlambancard.gov.in"
+        }
+      ],
+      "s04": [
+        {
+          "st": "hp",
+          "t_hi": "ज़िला अस्पताल सिरमौर (नाहन) व नज़दीकी चिकित्सा केंद्र", "t_en": "District Hospital Sirmaur (Nahan) & Nearby Care",
+          "y_hi": "ज़िला दिव्यांग पुनर्वास केंद्र व दिव्यांग अस्पताल सहायता", "y_en": "DDRC & Divyang Hospital Support",
+          "b_hi": "दिव्यांग जांच, प्रमाण पत्र व सहायक उपकरण मार्गदर्शन", "b_en": "Disability assessment, certificate & assistive aid guidance",
+          "d_hi": "विशिष्ट दिव्यांग कार्ड / दिव्यांग प्रमाण पत्र, आधार कार्ड, पासपोर्ट फ़ोटो", "d_en": "UDID Card / Disability Certificate, Aadhaar Card, Passport Photo",
+          "p_hi": "ज़िला अस्पताल या नज़दीकी सीएससी केंद्र से संपर्क करें।", "p_en": "Contact the District Hospital or nearest CSC Centre.",
+          "o_hi": "ज़िला अस्पताल सिरमौर, हिमाचल प्रदेश", "o_en": "District Hospital Sirmaur, Himachal Pradesh",
+          "ph": "108",
+          "tm_hi": "आपातकाल 24 घंटे / कार्यालय समय अनुसार", "tm_en": "Emergency 24 Hours / Office Hours",
+          "lk": "https://www.google.com/maps/search/?api=1&query=District+Hospital+Nahan+Himachal+Pradesh"
+        }
+      ]
+    };
+
+    function getSubCatItems(subCatId) {
+      if (dataBySubCat[subCatId] && dataBySubCat[subCatId].length > 0) {
+        return dataBySubCat[subCatId];
+      }
+      const sc = subCategoriesList.find(x => x.id === subCatId);
+      const nameHi = sc ? sc.hi : "योजना सहायता";
+      const nameEn = sc ? sc.en : "Welfare Assistance";
+      return [{
+        "st": "all_india",
+        "t_hi": nameHi,
+        "t_en": nameEn,
+        "y_hi": "केंद्र व राज्य सरकार की संबंधित कल्याणकारी योजनाएं",
+        "y_en": "Relevant Central & State Government Welfare Schemes",
+        "b_hi": nameHi + " से जुड़ी पात्रता, लाभ व आवेदन मार्गदर्शन",
+        "b_en": "Eligibility, benefits & application guidance for " + nameEn,
+        "d_hi": commonDocsHi,
+        "d_en": commonDocsEn,
+        "p_hi": "नज़दीकी सीएससी केंद्र, संबंधित सरकारी कार्यालय या आधिकारिक पोर्टल से आवेदन करें।",
+        "p_en": "Apply through a nearby CSC Centre, concerned government office, or official portal.",
+        "o_hi": commonOfficeHi,
+        "o_en": commonOfficeEn,
+        "ph": "181",
+        "tm_hi": "कार्यालय समय / हेल्पलाइन अनुसार",
+        "tm_en": "As per Office / Helpline Hours",
+        "lk": "https://services.india.gov.in"
+      }];
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { box.style.display = 'none'; }, 2800);
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast(text);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = currentLang === 'en' ? 'en-IN' : 'hi-IN';
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentScreen() {
+      const active = document.querySelector('.screen.active');
+      if (!active) return;
+      if (active.id === 's-state') {
+        const st = statesData[drumIndex] || statesData[0];
+        speakText(`${t('chooseState')}. ${st[currentLang]}`);
+      } else if (active.id === 's-cat') {
+        speakText(t('chooseCat'));
+      } else if (active.id === 's-subcat') {
+        speakText(t('chooseSubCat'));
+      }
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.getElementById('lbl-app-name').textContent = t('appName');
+      document.getElementById('lbl-welcome-msg').textContent = t('welcomeMsg');
+      document.getElementById('btn-continue').textContent = t('continueBtn');
+      document.getElementById('btn-install-home').textContent = t('installBtn');
+      document.getElementById('lbl-install-top1').textContent = t('installTop');
+
+      document.getElementById('lbl-back-welcome').textContent = t('back');
+      document.getElementById('lbl-lang-title').textContent = t('langTitle');
+      document.getElementById('lbl-lang-sub').textContent = t('langSub');
+
+      document.getElementById('lbl-back-lang').textContent = t('back');
+      document.getElementById('lbl-listen').textContent = t('listen');
+      document.getElementById('lbl-stop').textContent = t('stop');
+      document.getElementById('lbl-voice-cmd1').textContent = t('voiceCmd');
+      document.getElementById('lbl-state').textContent = t('chooseState');
+      document.getElementById('lbl-drum-hint').textContent = t('drumHint');
+      document.getElementById('btn-confirm-state').textContent = t('confirmState');
+
+      document.getElementById('lbl-back-state').textContent = t('stateBtn');
+      document.getElementById('lbl-voice-cmd2').textContent = t('voiceCmd');
+      document.getElementById('lbl-listen2').textContent = t('listen');
+      document.getElementById('lbl-stop2').textContent = t('stop');
+      document.getElementById('lbl-cat').textContent = t('chooseCat');
+
+      document.getElementById('lbl-back-cat').textContent = t('catBtn');
+      document.getElementById('lbl-voice-cmd3').textContent = t('voiceCmd');
+      document.getElementById('lbl-listen3').textContent = t('listen');
+      document.getElementById('lbl-stop3').textContent = t('stop');
+      document.getElementById('lbl-subcat').textContent = t('chooseSubCat');
+
+      document.getElementById('lbl-back-subcat').textContent = t('back');
+      document.getElementById('lbl-voice-cmd4').textContent = t('voiceCmd');
+      document.getElementById('lbl-stop4').textContent = t('stop');
+      document.getElementById('lbl-schemes').textContent = t('schemesTitle');
+
+      document.getElementById('modal-install-title').textContent = t('installTitle');
+      document.getElementById('modal-install-sub').textContent = t('installSub');
+      document.getElementById('modal-install-steps').innerHTML = t('installSteps').map(s => `<li>${s}</li>`).join('');
+      document.getElementById('btn-close-modal').textContent = t('closeBtn');
+
+      buildStateDrum();
+      if (currentStateObj) updateStateBadges();
+      if (currentCat) renderSubCategories();
+      if (currentSubCatObj) renderSchemes();
+      renderCategories();
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      applyLanguageUI();
+      go('s-state');
+    }
+
+    function go(screenId) {
+      stopSpeaking();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (screenId === 's-state') buildStateDrum();
+      else if (screenId === 's-cat') renderCategories();
+      else if (screenId === 's-subcat') renderSubCategories();
+      else if (screenId === 's-schemes') renderSchemes();
+    }
+
+    function buildStateDrum() {
+      const list = document.getElementById('stateDrumList');
+      list.innerHTML = '';
+      statesData.forEach((st, idx) => {
+        const div = document.createElement('div');
+        div.className = 'drum-item' + (idx === drumIndex ? ' active-item' : '');
+        div.textContent = st[currentLang];
+        div.onclick = () => {
+          drumIndex = idx;
+          list.scrollTo({ top: idx * ITEM_HEIGHT, behavior: 'smooth' });
+          highlightDrum();
+        };
+        list.appendChild(div);
+      });
+      list.scrollTop = drumIndex * ITEM_HEIGHT;
+      highlightDrum();
+      list.onscroll = () => {
+        drumIndex = Math.max(0, Math.min(statesData.length - 1, Math.round(list.scrollTop / ITEM_HEIGHT)));
+        highlightDrum();
+      };
+    }
+
+    function highlightDrum() {
+      const items = document.querySelectorAll('#stateDrumList .drum-item');
+      items.forEach((el, idx) => {
+        el.classList.toggle('active-item', idx === drumIndex);
+      });
+    }
+
+    function updateStateBadges() {
+      if (!currentStateObj) return;
+      const text = `${t('statePrefix')}: ${currentStateObj[currentLang]}`;
+      const b1 = document.getElementById('selectedStateBadge');
+      const b2 = document.getElementById('selectedStateBadge2');
+      if (b1) b1.textContent = text;
+      if (b2) b2.textContent = text;
+    }
+
+    function confirmState() {
+      currentStateObj = statesData[drumIndex] || statesData[0];
+      updateStateBadges();
+      go('s-cat');
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = '';
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'card-btn';
+        btn.innerHTML = `<span class="card-icon">${cat.icon}</span><span>${cat[currentLang]}</span>`;
+        btn.onclick = () => {
+          currentCat = cat;
+          go('s-subcat');
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderSubCategories() {
+      if (!currentCat) return;
+      updateStateBadges();
+      document.getElementById('selectedCatBadge').textContent = `${t('catPrefix')}: ${currentCat[currentLang]}`;
+      const grid = document.getElementById('subcatGrid');
+      grid.innerHTML = '';
+      const list = subCategoriesList.filter(sc => sc.main === currentCat.id);
+      list.forEach(sc => {
+        const btn = document.createElement('button');
+        btn.className = 'card-btn';
+        btn.innerHTML = `<span class="card-icon">${sc.icon}</span><span>${sc[currentLang]}</span>`;
+        btn.onclick = () => {
+          currentSubCatObj = sc;
+          go('s-schemes');
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderSchemes() {
+      if (!currentSubCatObj) return;
+      document.getElementById('selectedSubCatBadge').textContent = currentSubCatObj[currentLang];
+      const container = document.getElementById('schemesList');
+      container.innerHTML = '';
+
+      const allItems = getSubCatItems(currentSubCatObj.id);
+      const selectedId = currentStateObj ? currentStateObj.id : 'all_india';
+      let filtered = allItems;
+      if (selectedId !== 'all_india') {
+        const stateMatched = allItems.filter(it => it.st === selectedId || it.st === 'all_india');
+        if (stateMatched.length > 0) filtered = stateMatched;
+      }
+
+      filtered.forEach((item, idx) => {
+        const title = item['t_' + currentLang] || item.t_hi;
+        const scheme = item['y_' + currentLang] || item.y_hi;
+        const benefit = item['b_' + currentLang] || item.b_hi;
+        const docs = item['d_' + currentLang] || item.d_hi;
+        const proc = item['p_' + currentLang] || item.p_hi;
+        const office = item['o_' + currentLang] || item.o_hi;
+        const time = item['tm_' + currentLang] || item.tm_hi;
+
+        const card = document.createElement('div');
+        card.className = 'scheme-card';
+        card.innerHTML = `
+          <h3>${title}</h3>
+          <div class="detail-row"><span class="detail-label">${t('lblScheme')}:</span> ${scheme}</div>
+          <div class="detail-row"><span class="detail-label">${t('lblBenefit')}:</span> ${benefit}</div>
+          <div class="detail-row"><span class="detail-label">${t('lblDocs')}:</span> ${docs}</div>
+          <div class="detail-row"><span class="detail-label">${t('lblProcess')}:</span> ${proc}</div>
+          <div class="detail-row"><span class="detail-label">${t('lblOffice')}:</span> ${office}</div>
+          <div class="detail-row"><span class="detail-label">${t('lblPhone')}:</span> ${item.ph || '-'}</div>
+          <div class="detail-row"><span class="detail-label">${t('lblTime')}:</span> ${time || '-'}</div>
+          <div class="actions">
+            <button class="act-btn voice-btn" id="speak-btn-${idx}">🔊 ${t('actSpeak')}</button>
+            <button class="act-btn call-btn" id="call-btn-${idx}">📞 ${t('actCall')}</button>
+            <button class="act-btn link-btn" id="link-btn-${idx}">🔗 ${t('actLink')}</button>
+            <button class="act-btn copy-btn" id="copy-btn-${idx}">📋 ${t('actCopy')}</button>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const spokenSummary = `${title}. ${t('lblBenefit')}: ${benefit}. ${t('lblProcess')}: ${proc}. ${t('lblPhone')}: ${item.ph || ''}`;
+        const copySummary = `${title}\n${t('lblScheme')}: ${scheme}\n${t('lblBenefit')}: ${benefit}\n${t('lblDocs')}: ${docs}\n${t('lblProcess')}: ${proc}\n${t('lblOffice')}: ${office}\n${t('lblPhone')}: ${item.ph || ''}`;
+
+        document.getElementById(`speak-btn-${idx}`).onclick = () => speakText(spokenSummary);
+        document.getElementById(`call-btn-${idx}`).onclick = () => {
+          if (item.ph) window.location.href = `tel:${item.ph.replace(/[^0-9+]/g, '')}`;
+        };
+        document.getElementById(`link-btn-${idx}`).onclick = () => {
+          if (item.lk) window.open(item.lk, '_blank', 'noopener,noreferrer');
+        };
+        document.getElementById(`copy-btn-${idx}`).onclick = () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(copySummary).then(() => showToast(t('copied'))).catch(() => showToast(t('copied')));
+          } else {
+            showToast(t('copied'));
+          }
+        };
+      });
+    }
+
+    function startVoiceCommand() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast(t('voiceNotSupported'));
+        return;
+      }
+      stopSpeaking();
+      const rec = new SpeechRec();
+      rec.lang = currentLang === 'en' ? 'en-IN' : 'hi-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      showToast(t('voiceListening'));
+
+      rec.onresult = (event) => {
+        const spoken = (event.results[0] && event.results[0][0] && event.results[0][0].transcript) || '';
+        const q = spoken.trim().toLowerCase();
+        showToast(`${t('voiceHeard')}: "${spoken}"`);
+
+        const matchedState = statesData.find(s =>
+          s.hi.toLowerCase().includes(q) || s.en.toLowerCase().includes(q)
+        );
+        if (matchedState && document.getElementById('s-state').classList.contains('active')) {
+          currentStateObj = matchedState;
+          updateStateBadges();
+          go('s-cat');
+          return;
+        }
+
+        const matchedSub = subCategoriesList.find(sc =>
+          sc.hi.toLowerCase().includes(q) || sc.en.toLowerCase().includes(q)
+        );
+        if (matchedSub) {
+          if (!currentStateObj) currentStateObj = statesData[0];
+          currentCat = categories.find(c => c.id === matchedSub.main) || categories[0];
+          currentSubCatObj = matchedSub;
+          go('s-schemes');
+          return;
+        }
+
+        const matchedCat = categories.find(c =>
+          c.hi.toLowerCase().includes(q) || c.en.toLowerCase().includes(q)
+        );
+        if (matchedCat) {
+          if (!currentStateObj) currentStateObj = statesData[0];
+          currentCat = matchedCat;
+          go('s-subcat');
+          return;
+        }
+
+        showToast(t('voiceNoMatch'));
+      };
+
+      rec.onerror = () => {
+        showToast(t('voiceNoMatch'));
+      };
+
+      rec.start();
+    }
+
+    function openInstallGuide() {
+      if (deferredInstallPrompt && typeof deferredInstallPrompt.prompt === 'function') {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(() => {
+          deferredInstallPrompt = null;
+        });
+        return;
+      }
+      document.getElementById('installModal').classList.add('open');
+    }
+
+    function closeInstallGuide(e) {
+      if (!e || e.target.id === 'installModal') {
+        document.getElementById('installModal').classList.remove('open');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    (function setupPWA() {
+      const logoUrl = "https://lh3.googleusercontent.com/d/1L0kbszOlzDAOf8r4ivyPa4zja5HBep7W";
+      const manifestObj = {
+        name: "अंशिका भारत साथी | Anshika Bharat Sathi",
+        short_name: "अंशिका साथी",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0a1f44",
+        theme_color: "#0a1f44",
+        icons: [
+          { src: logoUrl, sizes: "192x192", type: "image/png" },
+          { src: logoUrl, sizes: "512x512", type: "image/png" }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const manifestLink = document.getElementById("pwa-manifest-link");
+      if (manifestLink) {
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+      }
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        const swCode = `
+          const CACHE = 'anshikabharatsathi-v1';
+          self.addEventListener('install', (e) => {
+            e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./'])));
+          });
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    applyLanguageUI();
+  </script>
+</body>
+</html>
